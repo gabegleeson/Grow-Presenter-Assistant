@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Grow, Australia Slideshow</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    :root {
+      --background-color: #f0f0f0;
+      --text-color: #333;
+      --header-footer-bg: #fff;
+      --border-color: #ccc;
+      --slide-text-color: #6a6a6a;
+      --slide-font-size: 1.75em;
+      --slide-heading-size: 2em;
+      --timer-bar-color: #0f8fea;
+      --progress-remaining-color: #ccc;
+      --bd-violet-bg: #0f8fea;
+    }
+
+    header,
+    footer {
+      background-color: var(--header-footer-bg);
+      border-color: var(--border-color);
+      color: var(--text-color);
+    }
+
+    .slide li,
+    .slide p {
+      color: var(--slide-text-color);
+    }
+
+    .slide {
+      margin: 50px;
+      font-size: var(--slide-font-size);
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      visibility: hidden;
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .slide p {
+      margin-top: 0;
+      margin-bottom: 1em;
+      color: #6a6a6a;
+    }
+
+    .slide li {
+      color: #6a6a6a;
+    }
+
+    #hamburgerbutton {
+      color: #333;
+      background-color: white;
+      border-color: #bbbbbb;
+    }
+
+    /* Custom Clock */
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0;
+      /* hides native icon */
+      display: none;
+    }
+
+    .custom-time-wrapper {
+      position: relative;
+    }
+
+    .custom-time-wrapper input[type="time"] {
+      padding-right: 2.5em;
+      /* space for icon */
+    }
+
+    .custom-time-wrapper::after {
+      content: "\f017";
+      /* Font Awesome clock icon */
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-color);
+      /* changes with dark mode */
+    }
+
+    /* Custom Down Arrow */
+
+    /* Wrapper to position custom arrow */
+    .custom-select-wrapper {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    /* Hide native arrows */
+    .custom-select-wrapper select.form-select {
+      -webkit-appearance: none;
+      /* Chrome, Safari, Edge */
+      -moz-appearance: none;
+      /* Firefox */
+      appearance: none;
+      /* Modern browsers */
+      padding-right: 2.5em;
+      /* Space for custom arrow */
+      background: transparent;
+      /* Make sure custom background shows */
+    }
+
+    /* Custom arrow using Font Awesome */
+    .custom-select-wrapper::after {
+      content: "\f078";
+      /* Font Awesome chevron-down */
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-color);
+      /* responds to dark mode */
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      --background-color: #121212;
+      --text-color: #e0e0e0;
+      --header-footer-bg: #1e1e1e;
+      --border-color: #333;
+      --slide-text-color: #e0e0e0;
+      --timer-bar-color: #3baaff;
+      --progress-remaining-color: #333;
+    }
+
+    body.dark-mode p {
+      color: white !important;
+    }
+
+    body.dark-mode header,
+    body.dark-mode footer {
+      background-color: var(--header-footer-bg);
+      border-color: var(--border-color);
+      color: var(--text-color);
+    }
+
+    body.dark-mode .dropdown-menu {
+      --bs-dropdown-bg: #121212;
+      --bs-dropdown-color: #e0e0e0;
+      --bs-dropdown-link-color: #e0e0e0;
+      --bs-dropdown-link-hover-bg: #1e1e1e;
+      --bs-dropdown-link-hover-color: #ffffff;
+      --bs-dropdown-header-color: #bbbbbb;
+      --bs-dropdown-divider-bg: #333333;
+      --bs-dropdown-link-active-bg: #2a2a2a;
+      --bs-dropdown-link-active-color: #ffffff;
+    }
+
+    body.dark-mode #settingsPanel {
+      border-color: #444 !important;
+      box-shadow: 0 2px 6px rgba(255, 255, 255, 0.1) !important;
+    }
+
+    body.dark-mode #settingsPanel input[type='checkbox'] {
+      accent-color: #0f8fea !important;
+    }
+
+    body.dark-mode #settingsPanel li {
+      color: white !important;
+    }
+
+    body.dark-mode #dropdownlabel {
+      color: white;
+    }
+
+    body.dark-mode #daySelector,
+    body.dark-mode #meetingTime {
+      background-color: #333;
+      color: #fff;
+      border-color: #555;
+    }
+
+    body.dark-mode #resetTimeBtn {
+      color: white;
+      border-color: white;
+    }
+
+    body.dark-mode #resetTimeBtn:hover {
+      color: var(--background-color);
+      background-color: white;
+      border-color: white;
+    }
+
+    body.dark-mode #hamburgerbutton {
+      color: white;
+      background-color: var(--bs-dropdown-bg);
+      border-color: white;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      visibility: visible;
+      position: relative;
+    }
+
+    header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 80px;
+      border-bottom: 2px solid #ccc;
+      position: relative;
+    }
+
+    header img {
+      max-height: 60px;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background-color: var(--header-footer-bg);
+      border-top: 2px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+      padding: 10px;
+    }
+
+    .slide h1 {
+      font-size: var(--slide-heading-size);
+      margin-bottom: 0.3em;
+    }
+
+    .slide ul {
+      margin-top: 0.3em;
+      margin-bottom: 1em;
+      padding-left: 1.25em;
+      max-width: 600px;
+      text-align: left;
+    }
+
+    .progress {
+      width: 100%;
+      height: 30px;
+      background-color: var(--progress-remaining-color);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--timer-bar-color);
+      width: 0%;
+      transition: width 1s linear;
+    }
+
+    @keyframes pulseBar {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.25;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .pulse {
+      animation: pulseBar 1s infinite;
+    }
+
+    .navbar-toggler:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 143, 234, 0.5);
+      border-color: rgba(15, 143, 234, 0.7);
+    }
+
+    .fade-message {
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .fade-message.visible {
+      opacity: 1;
+    }
+
+    .custom-tooltip {
+      --bs-tooltip-bg: var(--bd-violet-bg);
+      --bs-tooltip-color: var(--bs-white);
+    }
+
+    #wakeLockAlert,
+    #nextSectionAlert {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 60px;
+      /* adjust based on your progress bar height + margin */
+      min-width: 250px;
+      z-index: 1055;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav class="navbar position-relative" style="background-color: var(--header-footer-bg)">
+      <div class="container d-flex justify-content-between align-items-center h-100" style="height: 100%">
+
+        <!-- Hamburger menu -->
+
+        <div class="d-flex align-items-center me-3">
+          <div class="btn-group">
+            <button class="navbar-toggler d-flex align-items-center justify-content-center" type="button"
+              id="hamburgerbutton" data-bs-toggle="dropdown" aria-expanded="false" style="height: 50px; width: 50px" data-bs-auto-close="false">
+              <i class="fa fa-bars"></i>
+            </button>
+            <ul class="dropdown-menu" id="settingsPanel">
+
+              <!--Header-->
+
+              <div>
+                <li>
+                  <h6 class="dropdown-header" id="dropdownlabel">Meeting Details</h6>
+                </li>
+              </div>
+
+              <!-- Day Selector -->
+              <li class="px-3 py-2">
+                <div class="form-floating custom-select-wrapper">
+                  <select id="daySelector" class="form-select">
+                    <option value="0">Sunday</option>
+                    <option value="1" selected>Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                  </select>
+                  <label for="daySelector" id="dropdownlabel">Day</label>
+                </div>
+              </li>
+
+              <!-- Time Selector -->
+              <li class="px-3 py-2">
+                <div class="form-floating custom-time-wrapper">
+                  <input type="time" id="meetingTime" class="form-control" value="18:00" />
+                  <label for="meetingTime" id="dropdownlabel">Time</label>
+                </div>
+              </li>
+
+              <!-- Reset button -->
+              <li class="px-3 py-2">
+                <button type="button" class="btn btn-outline-secondary w-100" id="resetTimeBtn">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                  Reset
+                </button>
+              </li>
+
+              <!-- Divider -->
+              <li>
+                <hr class="dropdown-divider" />
+              </li>
+
+              <li>
+                <h6 class="dropdown-header" id="dropdownlabel">Settings</h6>
+              </li>
+
+              <!-- Text Size -->
+              <li class="px-3 py-2">
+                <label for="customRange1" class="form-label me-2 mb-0 text-nowrap">
+                  <h6>Text Size</h6>
+                </label>
+                <input type="range" class="form-range" id="customRange1" min="0.25" max="5.25" step="0.01" value="2.75"
+                  oninput="updateTextSize(this.value)" />
+              </li>
+
+              <!-- Dark Mode toggle -->
+              <li class="px-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="darkModeToggleBtn" />
+                  <label class="form-check-label" for="darkModeToggleBtn">Dark Mode</label>
+                </div>
+              </li>
+
+              <!-- Lock switch -->
+              <!-- <li class="px-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="wakeLockToggle" />
+                <label class="form-check-label text-nowrap" for="wakeLockToggle">Prevent Screen Lock</label>
+              </div>
+            </li> -->
+
+              <!-- Jump to slide list -->
+              <!-- <li><hr class="dropdown-divider" /></li>
+            <li><h6 class="dropdown-header">Jump to slide</h6></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('welcome')">Welcome</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('openingroutine')">Opening Routine</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('first_group_interaction')">First Group Interaction</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('middle_routine')">Middle Routine</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('second_group_interaction')">Second Group Interaction</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('group_issues_forward_planning')">Group Issues & Forward Planning</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('closing_routine')">Closing Routine</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('refreshments')">Refreshments</a></li>
+            <li><a class="dropdown-item" onclick="showTestSlide('offline')">Offline</a></li> -->
+
+            </ul>
+          </div>
+        </div>
+
+        <!-- Logo -->
+
+        <div class="d-flex align-items-center px-3">
+          <a class="navbar-brand mx-auto d-flex align-items-center">
+            <img id="headerLogo" src="Grow-logo-header.png" alt="Grow Australia Logo" style="max-height: 50px" />
+          </a>
+        </div>
+
+        <!-- Lock button -->
+
+        <!-- Lock button -->
+        <div class="d-flex align-items-center">
+          <input type="checkbox" class="btn-check" id="wakeLockToggle" autocomplete="off">
+          <label class="btn btn-outline-primary d-flex align-items-center justify-content-center ms-3"
+            for="wakeLockToggle" style="height: 50px; width: 50px">
+            <i id="lockIcon" class="fa-solid fa-lock-open"></i>
+          </label>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Slides -->
+    <div class="slide" id="welcome">
+      <h1>Welcome to Grow, Chermside</h1>
+      <div id="welcomeCarousel" class="text-center">
+        <p id="welcomeMessage" class="slide-text mb-0 fade-message"></p>
+      </div>
+    </div>
+
+    <div class="slide" id="openingroutine">
+      <h1>1. Opening Routine</h1>
+      <p>(5 minutes)</p>
+    </div>
+
+    <div class="slide" id="first_group_interaction">
+      <h1>2. First Group Interaction</h1>
+      <p>(30 - 35 minutes)</p>
+    </div>
+
+    <div class="slide" id="middle_routine">
+      <h1>3. Middle Routine</h1>
+      <p>(20 - 30 minutes)</p>
+    </div>
+
+    <div class="slide" id="second_group_interaction">
+      <h1>4. Second Group Interaction</h1>
+      <p>(25 - 30 minutes)</p>
+    </div>
+
+    <div class="slide" id="group_issues_forward_planning">
+      <h1>5. Group Issues & Forward Planning</h1>
+      <p>(25 - 30 minutes)</p>
+    </div>
+
+    <div class="slide" id="closing_routine">
+      <h1>6. Closing Routine</h1>
+      <p>(10 minutes)</p>
+    </div>
+
+    <div class="slide" id="refreshments">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 justify-content-center">
+            <h1><i class="fa-solid fa-mug-saucer"></i> Refreshments</h1>
+            <p>We warmly invite you to stay, enjoy some refreshments, and connect with fellow Grow members.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="offline">
+      <h1><i class="fas fa-moon"></i> Meeting offline</h1>
+      <p id="offlineMessage">
+        This meeting will begin on Monday at 6:00pm
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Next section alert -->
+  <div id="nextSectionAlert" class="alert alert-primary d-none"
+    style="position: fixed; left: 50%; transform: translateX(-50%); min-width: 250px; z-index: 1055; text-align: center;"
+    role="alert">
+    <span id="nextSectionAlertMsg"></span>
+  </div>
+
+  <!-- Wake Lock Alert -->
+  <div id="wakeLockAlert" class="alert alert-info d-none"
+    style="position: fixed; left: 50%; transform: translateX(-50%); min-width: 250px; z-index: 1055; text-align: center;"
+    role="alert">
+    <span id="wakeLockAlertMsg"></span>
+  </div>
+
+  <footer>
+    <div class="progress" id="timerBar">
+      <div class="progress-bar progress-bar-striped progress-bar-animated" id="timerProgress"></div>
+    </div>
+  </footer>
+
+  <script>
+    // ===== State =====
+    let paused = false;
+    let slideInterval;
+    let testMode = false;
+
+    const daySelector = document.getElementById('daySelector');
+    const timeSelector = document.getElementById('meetingTime');
+
+    // Defaults
+    let selectedDay = parseInt(daySelector.value, 10); // default Monday (1)
+    let selectedStartTime = timeSelector.value; // "18:00"
+
+    // Build schedule from a startHour (decimal hours)
+    function buildSchedule(startHour) {
+      return [
+        { id: 'welcome', start: startHour, end: startHour + 0.5 }, // 30 min
+        { id: 'openingroutine', start: startHour + 0.5, end: startHour + 0.5833 }, // 5 min
+        { id: 'first_group_interaction', start: startHour + 0.5833, end: startHour + 1.1667 }, // 35 min
+        { id: 'middle_routine', start: startHour + 1.1667, end: startHour + 1.6667 }, // 30 min
+        { id: 'second_group_interaction', start: startHour + 1.6667, end: startHour + 2.1667 }, // 30 min
+        { id: 'group_issues_forward_planning', start: startHour + 2.1667, end: startHour + 2.3333 }, // 10 min
+        { id: 'closing_routine', start: startHour + 2.3333, end: startHour + 2.5 }, // 10 min
+        { id: 'refreshments', start: startHour + 2.5, end: startHour + 3.0 } // 30 min
+      ];
+    }
+
+    function timeStringToHourDecimal(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h + m / 60;
+    }
+
+    let slidesSchedule = buildSchedule(timeStringToHourDecimal(selectedStartTime));
+
+    // ===== Core updater =====
+    let lastActiveSlide = null;
+
+    function updateSlideByTime() {
+      if (testMode || paused) return;
+
+      const now = new Date();
+      const nowDay = now.getDay(); // 0..6
+      const hourDecimal = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+      const scheduleStart = slidesSchedule[0].start;
+      const scheduleEnd = slidesSchedule[slidesSchedule.length - 1].end;
+
+      let activeSlide = 'offline';
+      let percentElapsed = 0;
+      let slideRemainingMinutes = 0;
+
+      const isTodaySelectedDay = nowDay === selectedDay;
+      if (isTodaySelectedDay && hourDecimal >= scheduleStart && hourDecimal < scheduleEnd) {
+        for (const slide of slidesSchedule) {
+          if (hourDecimal >= slide.start && hourDecimal < slide.end) {
+            activeSlide = slide.id;
+            const dur = slide.end - slide.start;
+            const into = hourDecimal - slide.start;
+            percentElapsed = (into / dur) * 100;
+            slideRemainingMinutes = (dur - into) * 60;
+            break;
+          }
+        }
+      }
+
+      // Swap slides
+      document.querySelectorAll('.slide').forEach((s) => s.classList.remove('active'));
+      const slideElement = document.getElementById(activeSlide);
+      if (slideElement) slideElement.classList.add('active');
+
+      // Hide "Up next" alert if slide has changed
+      if (lastActiveSlide !== activeSlide) {
+        document.getElementById('nextSectionAlert').classList.add('d-none');
+        const pb = document.getElementById('timerProgress');
+        if (pb) pb.classList.remove('pulse'); // <-- stop flashing on slide change
+        lastActiveSlide = activeSlide;
+      }
+
+      // Footer visibility
+      const footer = document.querySelector('footer');
+      if (footer) {
+        if (activeSlide === 'refreshments' || activeSlide === 'offline') {
+          footer.style.display = 'none';
+        } else {
+          footer.style.display = '';
+        }
+      }
+
+      updateProgressBar(percentElapsed, slideRemainingMinutes, activeSlide);
+    }
+
+    function updateProgressBar(percentElapsed, slideRemainingMinutes, activeSlide) {
+      const progressBar = document.getElementById('timerProgress');
+      if (!progressBar) return;
+
+      // Clamp and apply width
+      const width = isFinite(percentElapsed) ? Math.max(0, Math.min(100, percentElapsed)) : 0;
+      progressBar.style.width = width + '%';
+
+      // Only flash progress bar when ≤ 1 minute remains
+      if (slideRemainingMinutes <= 1 && width > 0) {
+        progressBar.classList.add('pulse'); // <-- keep flashing only for the progress bar, not the alert
+
+        const currentIndex = slidesSchedule.findIndex(s => s.id === activeSlide);
+        if (currentIndex > -1 && currentIndex < slidesSchedule.length - 1) {
+          const nextSlide = slidesSchedule[currentIndex + 1];
+          const heading = document.querySelector(`#${nextSlide.id} h1`);
+          const rawTitle = heading ? heading.textContent : 'Next section';
+          const cleanTitle = rawTitle.replace(/^\d+\.?\s*/, ''); // strip leading number + dot
+
+          const alertBox = document.getElementById('nextSectionAlert');
+          const alertMsg = document.getElementById('nextSectionAlertMsg');
+          if (alertBox && alertMsg) {
+            alertMsg.innerHTML = `<i class="fa-solid fa-circle-arrow-right me-2"></i> Up next: ${cleanTitle}`;
+            alertBox.classList.remove('d-none'); // stays visible until slide changes
+          }
+        }
+      } else {
+        // Hide the alert if not in the last minute
+        document.getElementById('nextSectionAlert').classList.add('d-none');
+      }
+    }
+
+
+    // ===== Controls & UI =====
+    function togglePauseResume() {
+      const btn = document.getElementById('pauseResumeBtn');
+      const isPaused = btn.classList.toggle('active');
+      if (isPaused) {
+        paused = true;
+        document.querySelectorAll('.slide').forEach((s) => s.classList.remove('active'));
+        document.getElementById('pauseSlide').classList.add('active');
+        document.getElementById('timerBar').style.display = 'none';
+      } else {
+        paused = false;
+        document.getElementById('timerBar').style.display = '';
+        updateSlideByTime();
+      }
+    }
+
+    function showTestSlide(slideId) {
+      if (!slideId) {
+        testMode = false;
+        updateSlideByTime();
+        return;
+      }
+      testMode = true;
+      paused = false;
+      document.querySelectorAll('.slide').forEach((s) => s.classList.remove('active'));
+      const slide = document.getElementById(slideId);
+      if (slide) slide.classList.add('active');
+      document.getElementById('timerBar').style.display = 'none';
+    }
+
+    function updateTextSize(value) {
+      const fontSizeValue = parseFloat(value).toFixed(2) + 'em';
+      document.documentElement.style.setProperty('--slide-font-size', fontSizeValue);
+    }
+
+    function toggleDarkMode(isEnabled) {
+      if (isEnabled) {
+        document.body.classList.add('dark-mode');
+        document.getElementById('headerLogo').src = 'Grow-logo-header_white.png';
+      } else {
+        document.body.classList.remove('dark-mode');
+        document.getElementById('headerLogo').src = 'Grow-logo-header.png';
+      }
+    }
+
+    const wakeLockToggle = document.getElementById("wakeLockToggle");
+    const lockIcon = document.getElementById("lockIcon");
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      try {
+        if (!("wakeLock" in navigator)) {
+          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Your browser does not support Wake Lock API`, "warning");
+          wakeLockToggle.checked = false;
+          lockIcon.className = "fa-solid fa-lock-open";
+          return;
+        }
+        if (wakeLock !== null) return; // already active
+
+        wakeLock = await navigator.wakeLock.request("screen");
+        showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-check me-2"></i>Screen Lock active`, "success");
+        lockIcon.className = "fa-solid fa-lock"; // locked
+
+        wakeLock.addEventListener("release", () => {
+          console.log("Wake Lock released automatically");
+          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Screen Lock released`, "warning");
+          wakeLock = null;
+          wakeLockToggle.checked = false;
+          lockIcon.className = "fa-solid fa-lock-open"; // unlocked
+        });
+
+        document.addEventListener("visibilitychange", async () => {
+          if (wakeLockToggle.checked && document.visibilityState === "visible") {
+            try {
+              wakeLock = await navigator.wakeLock.request("screen");
+              console.log("Wake Lock re-acquired");
+              lockIcon.className = "fa-solid fa-lock"; // locked
+            } catch (err) {
+              console.error(err.name, err.message);
+              wakeLockToggle.checked = false;
+              lockIcon.className = "fa-solid fa-lock-open"; // unlocked
+              showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to re-acquire Screen Lock`, "danger");
+            }
+          }
+        });
+
+      } catch (err) {
+        console.error(err.name, err.message);
+        wakeLockToggle.checked = false;
+        lockIcon.className = "fa-solid fa-lock-open";
+        showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to acquire Screen Lock`, "danger");
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLock !== null) {
+        try {
+          await wakeLock.release();
+          console.log("Wake Lock released manually");
+          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Screen Lock disabled`, "secondary");
+        } catch (err) {
+          console.error(err.name, err.message);
+          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to release Screen Lock`, "danger");
+        } finally {
+          wakeLock = null;
+          wakeLockToggle.checked = false;
+          lockIcon.className = "fa-solid fa-lock-open"; // unlocked
+        }
+      }
+    }
+
+    // Toggle listener
+    wakeLockToggle.addEventListener("change", function () {
+      if (this.checked) {
+        requestWakeLock();
+      } else {
+        releaseWakeLock();
+      }
+    });
+
+    // Apply dark mode
+
+    function applyDarkModeFromStorage() {
+      const isDark = localStorage.getItem('darkMode') === 'true';
+      toggleDarkMode(isDark);
+      const toggle = document.getElementById('darkModeToggleBtn');
+      if (toggle) toggle.checked = isDark;
+    }
+
+    // Welcome carousel
+
+    const welcomeMessages = [
+      '<i class="fa-solid fa-volume-xmark"></i> Please mute mobile devices and smartwatches'
+    ];
+    const wisdomList = [
+      'Patience is a virtue',
+      'A journey of a thousand miles begins with a single step',
+      'Kindness is never wasted',
+      'Small steps every day lead to big changes'
+    ];
+    const randomWisdom = wisdomList[Math.floor(Math.random() * wisdomList.length)];
+    welcomeMessages.push(`<i class="fa-solid fa-book-open"></i> ${randomWisdom}`);
+
+    let currentMessageIndex = 0;
+    const welcomeMsgElement = document.getElementById('welcomeMessage');
+
+    function showNextWelcomeMessage() {
+      if (!welcomeMsgElement) return;
+      welcomeMsgElement.classList.remove('visible');
+      setTimeout(() => {
+        welcomeMsgElement.innerHTML = welcomeMessages[currentMessageIndex];
+        welcomeMsgElement.classList.add('visible');
+        currentMessageIndex = (currentMessageIndex + 1) % welcomeMessages.length;
+      }, 500);
+    }
+
+    // ===== Init =====
+    document.addEventListener('DOMContentLoaded', () => {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+      applyDarkModeFromStorage();
+
+      daySelector.addEventListener('change', () => {
+        selectedDay = parseInt(daySelector.value, 10);
+        updateSlideByTime();
+        updateOfflineMessage();
+      });
+
+      timeSelector.addEventListener('change', () => {
+        selectedStartTime = timeSelector.value;
+        slidesSchedule = buildSchedule(timeStringToHourDecimal(selectedStartTime));
+        updateSlideByTime();
+        updateOfflineMessage();
+      });
+
+      // Run once on load
+      updateOfflineMessage();
+
+      // Start timers
+      updateSlideByTime();
+      slideInterval = setInterval(updateSlideByTime, 1000);
+
+      // Welcome carousel every 10s
+      showNextWelcomeMessage();
+      setInterval(showNextWelcomeMessage, 10000);
+
+      // Dark mode toggle persistence
+      const darkToggle = document.getElementById('darkModeToggleBtn');
+      if (darkToggle) {
+        darkToggle.addEventListener('change', function () {
+          toggleDarkMode(this.checked);
+          localStorage.setItem('darkMode', String(this.checked));
+        });
+      }
+    });
+
+    function updateOfflineMessage() {
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const selectedDayName = dayNames[selectedDay];
+
+      // Parse the user-selected time
+      let [hour, minute] = selectedStartTime.split(":").map(Number);
+
+      // Add 30 minutes
+      minute += 30;
+      if (minute >= 60) {
+        minute -= 60;
+        hour += 1;
+      }
+      if (hour >= 24) {
+        hour -= 24;
+      }
+
+      // If minute is NaN, default to 0
+      if (isNaN(minute)) {
+        minute = 0;
+      }
+
+      // Format time into 12-hour with am/pm
+      const ampm = hour >= 12 ? "pm" : "am";
+      let displayHour = hour % 12 || 12;
+      const formattedTime = `${displayHour}:${minute.toString().padStart(2, "0")}${ampm}`;
+
+      // Update offline message
+      const offlineMsg = document.getElementById("offlineMessage");
+      if (offlineMsg) {
+        offlineMsg.textContent = `This meeting will begin on ${selectedDayName} at ${formattedTime}`;
+      }
+    }
+
+    // Reset time button
+
+    const resetTimeBtn = document.getElementById("resetTimeBtn");
+
+    resetTimeBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      // Reset time and day variables
+      selectedStartTime = "18:00";
+      selectedDay = 1; // Monday
+
+      // Reset the time input
+      const timeInput = document.getElementById("meetingTime");
+      if (timeInput) {
+        timeInput.value = selectedStartTime;
+      }
+
+      // Reset the day selector
+      const daySelect = document.getElementById("daySelector");
+      if (daySelect) {
+        daySelect.value = selectedDay; // <-- set the select to Monday
+      }
+
+      // Update the offline message
+      updateOfflineMessage();
+
+      // Menu stays open
+    });
+
+    function showLiveAlert(alertElementId, message, type = "info", duration = 10000) {
+      const alertEl = document.getElementById(alertElementId);
+      if (!alertEl) return;
+
+      alertEl.className = `alert alert-${type}`;
+      alertEl.style.opacity = 0;
+      alertEl.classList.remove("d-none");
+      alertEl.innerHTML = message;
+
+      // Fade in
+      let opacity = 0;
+      const fadeIn = setInterval(() => {
+        opacity += 0.05;
+        alertEl.style.opacity = opacity;
+        if (opacity >= 1) clearInterval(fadeIn);
+      }, 25);
+
+      // Fade out after duration
+      setTimeout(() => {
+        let fadeOutOpacity = 1;
+        const fadeOut = setInterval(() => {
+          fadeOutOpacity -= 0.05;
+          alertEl.style.opacity = fadeOutOpacity;
+          if (fadeOutOpacity <= 0) {
+            clearInterval(fadeOut);
+            alertEl.classList.add("d-none");
+          }
+        }, 25);
+      }, duration);
+    }
+
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous">
+    </script>
+
+</body>
+
+</html>
