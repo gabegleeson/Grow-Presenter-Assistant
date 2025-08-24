@@ -728,80 +728,100 @@
       }
     }
 
-    const wakeLockToggle = document.getElementById("wakeLockToggle");
-    const lockIcon = document.getElementById("lockIcon");
-    let wakeLock = null;
+    // WAKE LOCK
+const wakeLockToggle = document.getElementById("wakeLockToggle");
+const lockIcon = document.getElementById("lockIcon");
+let wakeLock = null;
 
-    async function requestWakeLock() {
+async function requestWakeLock() {
+  try {
+    if (!("wakeLock" in navigator)) {
+      showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Your browser does not support Wake Lock API`, "warning");
+      wakeLockToggle.checked = false;
+      lockIcon.className = "fa-solid fa-lock-open";
+      return;
+    }
+    if (wakeLock !== null) return; // already active
+
+    // Request screen wake lock
+    wakeLock = await navigator.wakeLock.request("screen");
+    lockIcon.className = "fa-solid fa-lock";
+    showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-check me-2"></i>Screen Lock active`, "success");
+
+    // Try to lock orientation to landscape (requires user gesture)
+    if (screen.orientation && screen.orientation.lock) {
       try {
-        if (!("wakeLock" in navigator)) {
-          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Your browser does not support Wake Lock API`, "warning");
-          wakeLockToggle.checked = false;
-          lockIcon.className = "fa-solid fa-lock-open";
-          return;
-        }
-        if (wakeLock !== null) return; // already active
-
-        wakeLock = await navigator.wakeLock.request("screen");
-        showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-check me-2"></i>Screen Lock active`, "success");
-        lockIcon.className = "fa-solid fa-lock"; // locked
-
-        wakeLock.addEventListener("release", () => {
-          console.log("Wake Lock released automatically");
-          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Screen Lock released`, "warning");
-          wakeLock = null;
-          wakeLockToggle.checked = false;
-          lockIcon.className = "fa-solid fa-lock-open"; // unlocked
-        });
-
-        document.addEventListener("visibilitychange", async () => {
-          if (wakeLockToggle.checked && document.visibilityState === "visible") {
-            try {
-              wakeLock = await navigator.wakeLock.request("screen");
-              console.log("Wake Lock re-acquired");
-              lockIcon.className = "fa-solid fa-lock"; // locked
-            } catch (err) {
-              console.error(err.name, err.message);
-              wakeLockToggle.checked = false;
-              lockIcon.className = "fa-solid fa-lock-open"; // unlocked
-              showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to re-acquire Screen Lock`, "danger");
-            }
-          }
-        });
-
+        await screen.orientation.lock("landscape");
+        console.log("Orientation locked to landscape");
       } catch (err) {
-        console.error(err.name, err.message);
-        wakeLockToggle.checked = false;
-        lockIcon.className = "fa-solid fa-lock-open";
-        showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to acquire Screen Lock`, "danger");
+        console.warn("Orientation lock failed:", err);
       }
     }
 
-    async function releaseWakeLock() {
-      if (wakeLock !== null) {
+    // Handle automatic release
+    wakeLock.addEventListener("release", () => {
+      console.log("Wake Lock released automatically");
+      showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-triangle-exclamation me-2"></i>Screen Lock released`, "warning");
+      wakeLock = null;
+      wakeLockToggle.checked = false;
+      lockIcon.className = "fa-solid fa-lock-open";
+    });
+
+    // Reacquire wake lock if tab becomes visible again
+    document.addEventListener("visibilitychange", async () => {
+      if (wakeLockToggle.checked && document.visibilityState === "visible") {
         try {
-          await wakeLock.release();
-          console.log("Wake Lock released manually");
-          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Screen Lock disabled`, "secondary");
+          wakeLock = await navigator.wakeLock.request("screen");
+          lockIcon.className = "fa-solid fa-lock";
+          console.log("Wake Lock re-acquired");
         } catch (err) {
           console.error(err.name, err.message);
-          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to release Screen Lock`, "danger");
-        } finally {
-          wakeLock = null;
           wakeLockToggle.checked = false;
-          lockIcon.className = "fa-solid fa-lock-open"; // unlocked
+          lockIcon.className = "fa-solid fa-lock-open";
+          showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to re-acquire Screen Lock`, "danger");
         }
       }
-    }
-
-    // Toggle listener
-    wakeLockToggle.addEventListener("change", function () {
-      if (this.checked) {
-        requestWakeLock();
-      } else {
-        releaseWakeLock();
-      }
     });
+
+  } catch (err) {
+    console.error(err.name, err.message);
+    wakeLockToggle.checked = false;
+    lockIcon.className = "fa-solid fa-lock-open";
+    showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to acquire Screen Lock`, "danger");
+  }
+}
+
+async function releaseWakeLock() {
+  if (wakeLock !== null) {
+    try {
+      await wakeLock.release();
+      console.log("Wake Lock released manually");
+      showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Screen Lock disabled`, "secondary");
+    } catch (err) {
+      console.error(err.name, err.message);
+      showLiveAlert("wakeLockAlert", `<i class="fa-solid fa-circle-xmark me-2"></i>Failed to release Screen Lock`, "danger");
+    } finally {
+      wakeLock = null;
+      wakeLockToggle.checked = false;
+      lockIcon.className = "fa-solid fa-lock-open";
+
+      // Unlock orientation when disabling
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+        console.log("Orientation unlocked");
+      }
+    }
+  }
+}
+
+// Toggle listener
+wakeLockToggle.addEventListener("change", function () {
+  if (this.checked) {
+    requestWakeLock();
+  } else {
+    releaseWakeLock();
+  }
+});
 
     // Apply dark mode
 
